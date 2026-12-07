@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,9 +10,13 @@ public class PlayerBehavior : MonoBehaviour
     [Header("Movement Settings")]
     public float MoveSpeed = 10f;
     public float JumpVelocity = 5f;
-    [Header("Mouse Settings")]
+    public GameObject scopeOverlay;
+    [Header("Camera & Mouse Settings")] 
     public float MouseSensitivity = 0.15f;
     public Transform playerCamera;
+    public Camera secondaryCamera; 
+    private Camera _mainCameraComponent; 
+
     public float DistanceToGround = 0.1f;
     public LayerMask GroundLayer;
     public GameObject Bullet;
@@ -34,6 +37,16 @@ public class PlayerBehavior : MonoBehaviour
         _col = GetComponent<CapsuleCollider>();
         _yaw = transform.eulerAngles.y;
 
+        
+        if (playerCamera != null)
+        {
+            _mainCameraComponent = playerCamera.GetComponent<Camera>();
+        }
+
+        // <--- Ensure main camera starts on and secondary starts off
+        if (_mainCameraComponent != null) _mainCameraComponent.enabled = true;
+        if (secondaryCamera != null) secondaryCamera.enabled = false;
+        if (scopeOverlay != null) scopeOverlay.SetActive(false);
         // Lock mouse to the game window
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -48,6 +61,7 @@ public class PlayerBehavior : MonoBehaviour
         _hInput = move.x;
     }
 
+    // Mouse look
     // Mouse look
     void OnLook(InputValue value)
     {
@@ -64,19 +78,39 @@ public class PlayerBehavior : MonoBehaviour
             playerCamera.localRotation =
                 Quaternion.Euler(_pitch, 0f, 0f);
         }
+
+        // <--- Add this block so the second camera tilts up and down too
+        if (secondaryCamera != null)
+        {
+            secondaryCamera.transform.localRotation =
+                Quaternion.Euler(_pitch, 0f, 0f);
+        }
     }
+
+
+
     void Update()
     {
         _isJumping |= Keyboard.current.spaceKey.wasPressedThisFrame;
         _isShooting |= Mouse.current.leftButton.isPressed;
         _isFiring |= Mouse.current.leftButton.wasPressedThisFrame;
+
+        // <--- Switch cameras while holding Right Mouse Button (or swap to Keyboard.current.cKey.isPressed)
+        if (_mainCameraComponent != null && secondaryCamera != null)
+        {
+            bool isHoldingCamButton = Mouse.current.rightButton.isPressed;
+            _mainCameraComponent.enabled = !isHoldingCamButton;
+            secondaryCamera.enabled = isHoldingCamButton;
+
+            if (scopeOverlay != null)
+            {
+                scopeOverlay.SetActive(isHoldingCamButton);
+            }
+        }
     }
+
     void FixedUpdate()
     {
-        /*if(_isFiring)
-        {
-            
-        } */  
         if (_isShooting)
         {
             if (!_isPlaying)
@@ -85,31 +119,25 @@ public class PlayerBehavior : MonoBehaviour
                 _isPlaying = true;
             }
 
-            /*if (AudioSource.isPlaying == true)
-            {
-                AudioSource.Stop();
-            }*/
-
             Vector3 shootOffset = new Vector3(0, 0, 1);
             Vector3 shootAngle = playerCamera.transform.rotation * shootOffset;
             GameObject newBullet = Instantiate(Bullet, this.transform.position + shootAngle, playerCamera.transform.rotation);
             Rigidbody BulletRB = newBullet.GetComponent<Rigidbody>();
             BulletRB.linearVelocity = playerCamera.transform.forward * BulletSpeed;
-           
         }
         _isShooting = false;
-      
 
         // Move forwards, backwards and sideways
         Vector3 movement =
             transform.forward * _vInput +
             transform.right * _hInput;
-        
+
         movement = movement.normalized *
                    MoveSpeed * Time.fixedDeltaTime;
 
         _rb.MovePosition(_rb.position + movement);
-        //jump
+
+        // Jump
         if (_isJumping && IsGrounded())
         {
             _rb.AddForce(Vector3.up * JumpVelocity, ForceMode.VelocityChange);
@@ -124,12 +152,12 @@ public class PlayerBehavior : MonoBehaviour
     }
 
     private bool IsGrounded()
-        {
-            Vector3 capsuleBottom = new Vector3(_col.bounds.center.x, _col.bounds.min.y, _col.bounds.center.z);
-            return Physics.CheckCapsule(_col.bounds.center, capsuleBottom,
-             DistanceToGround, GroundLayer,
-                QueryTriggerInteraction.Ignore);
-        }
+    {
+        Vector3 capsuleBottom = new Vector3(_col.bounds.center.x, _col.bounds.min.y, _col.bounds.center.z);
+        return Physics.CheckCapsule(_col.bounds.center, capsuleBottom,
+         DistanceToGround, GroundLayer,
+            QueryTriggerInteraction.Ignore);
+    }
 
     void OnDisable()
     {
