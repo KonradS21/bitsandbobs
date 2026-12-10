@@ -2,12 +2,24 @@ using UnityEngine;
 
 public class ItemBehaviour : MonoBehaviour
 {
-    void OnCollisionEnter(Collision collision)
+    public GameBehaviour GameManager;
+    private bool _collected = false;
+
+    void Start()
     {
-        if (collision.gameObject.name == "Player")
+        if (GameManager == null)
         {
-            Debug.LogFormat("Item collected: {0}", this.name);
-            Destroy(this.transform.gameObject);
+            GameManager = GameObject.Find("GameManager").GetComponent<GameBehaviour>();
+        }
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (!_collected && other.CompareTag("Player"))
+        {
+            _collected = true;
+            GameManager.Health += 20;
+            Destroy(gameObject);
         }
     }
 }

@@ -16,7 +16,7 @@ public class BulletBehaviour : MonoBehaviour
     // Update is called once per frame
     void deleteBullet()
     {
-        myPlayerBehav.disableSound();
+        
         Destroy(this.gameObject);
     }
 }

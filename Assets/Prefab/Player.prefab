@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 7060534973239122277}
   m_Layer: 0
   m_Name: Sphere
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -126,7 +126,7 @@ GameObject:
   - component: {fileID: 7775892438580494883}
   m_Layer: 0
   m_Name: eye
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -417,9 +417,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 014c848e51c8c5944aef1797c572ddc2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBehavior
+  shootSound: {fileID: 0}
   MoveSpeed: 10
+  JumpVelocity: 5
+  scopeOverlay: {fileID: 0}
   MouseSensitivity: 0.15
   playerCamera: {fileID: 0}
+  secondaryCamera: {fileID: 0}
+  OriginPoint: {fileID: 0}
+  DistanceToGround: 0.1
+  GroundLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  Bullet: {fileID: 0}
+  BulletSpeed: 100
+  fireDelay: 0.1
 --- !u!1 &3299116125834717874
 GameObject:
   m_ObjectHideFlags: 0
@@ -434,7 +446,7 @@ GameObject:
   - component: {fileID: 8693212869010836515}
   m_Layer: 0
   m_Name: iris
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -546,7 +558,7 @@ GameObject:
   - component: {fileID: 1933451072238658006}
   m_Layer: 0
   m_Name: iris (1)
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -658,7 +670,7 @@ GameObject:
   - component: {fileID: 2161395480066290241}
   m_Layer: 0
   m_Name: Cylinder
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -772,7 +784,7 @@ GameObject:
   - component: {fileID: 1295901621092900583}
   m_Layer: 0
   m_Name: gob
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -884,7 +896,7 @@ GameObject:
   - component: {fileID: 2619714730297873335}
   m_Layer: 0
   m_Name: eye (1)
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

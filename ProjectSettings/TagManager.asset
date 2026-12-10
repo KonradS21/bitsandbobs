@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - ScopeCam
+  - Enemy
   layers:
   - Default
   - TransparentFX
@@ -12,8 +13,8 @@ TagManager:
   - player
   - Water
   - UI
-  - 
-  - 
+  - Environment
+  - Enemy
   - 
   - 
   - 

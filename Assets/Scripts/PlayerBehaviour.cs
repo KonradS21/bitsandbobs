@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -5,8 +6,9 @@ public class PlayerBehavior : MonoBehaviour
 {
     //sound variables
     [SerializeField] AudioClip shootSound;
-    private bool _isPlaying = false;
-
+    [SerializeField] AudioClip reloadSound;
+    public GameBehaviour GameManager;
+    private GameBehaviour _gameManager;
     [Header("Movement Settings")]
     public float MoveSpeed = 10f;
     public float JumpVelocity = 5f;
@@ -15,8 +17,8 @@ public class PlayerBehavior : MonoBehaviour
     public float MouseSensitivity = 0.15f;
     public Transform playerCamera;
     public Camera secondaryCamera; 
-    private Camera _mainCameraComponent; 
-
+    private Camera _mainCameraComponent;
+    public Transform OriginPoint;
     public float DistanceToGround = 0.1f;
     public LayerMask GroundLayer;
     public GameObject Bullet;
@@ -29,10 +31,13 @@ public class PlayerBehavior : MonoBehaviour
     private float _yaw;
     private float _pitch;
     private bool _isFiring;
+    private bool canFire = true;
     private Rigidbody _rb;
+    public float fireDelay = 0.1f; 
 
     void Start()
-    {
+    {   
+        _gameManager = GameObject.Find("GameManager").GetComponent<GameBehaviour>();
         _rb = GetComponent<Rigidbody>();
         _col = GetComponent<CapsuleCollider>();
         _yaw = transform.eulerAngles.y;
@@ -51,7 +56,13 @@ public class PlayerBehavior : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
-
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            _gameManager.Health -= 2;
+        }
+    }
     // WASD movement
     void OnMove(InputValue value)
     {
@@ -92,10 +103,22 @@ public class PlayerBehavior : MonoBehaviour
     void Update()
     {
         _isJumping |= Keyboard.current.spaceKey.wasPressedThisFrame;
-        _isShooting |= Mouse.current.leftButton.isPressed;
-        _isFiring |= Mouse.current.leftButton.wasPressedThisFrame;
-
-        // <--- Switch cameras while holding Right Mouse Button (or swap to Keyboard.current.cKey.isPressed)
+        _isShooting = Mouse.current.leftButton.isPressed;
+        //_isFiring |= Mouse.current.leftButton.wasPressedThisFrame;
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            if (GameManager != null && GameManager.Ammo < 30)
+            {
+                GameManager.Ammo = 30;
+                if (reloadSound != null)
+                {
+                    AudioSource.PlayClipAtPoint(reloadSound, transform.position);
+                }
+                
+                Debug.Log("Reloaded!");
+            }
+        }
+        
         if (_mainCameraComponent != null && secondaryCamera != null)
         {
             bool isHoldingCamButton = Mouse.current.rightButton.isPressed;
@@ -111,19 +134,24 @@ public class PlayerBehavior : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (_isShooting)
+        if (_isShooting && canFire && GameManager !=null && GameManager.Ammo > 0)
         {
-            if (!_isPlaying)
-            {
+            
                 AudioSource.PlayClipAtPoint(shootSound, this.transform.position);
-                _isPlaying = true;
-            }
+                
+           
 
-            Vector3 shootOffset = new Vector3(0, 0, 1);
-            Vector3 shootAngle = playerCamera.transform.rotation * shootOffset;
-            GameObject newBullet = Instantiate(Bullet, this.transform.position + shootAngle, playerCamera.transform.rotation);
+            Quaternion camRotation = playerCamera.transform.rotation;
+            Debug.Log(playerCamera.transform.rotation);
+
+            Vector3 shootOffset = new Vector3(0, 0, 2);
+            Vector3 shootAngle = camRotation * shootOffset;
+            GameObject newBullet = Instantiate(Bullet, OriginPoint.position + shootAngle, playerCamera.transform.rotation * Quaternion.Euler(90, 0, 0));
             Rigidbody BulletRB = newBullet.GetComponent<Rigidbody>();
             BulletRB.linearVelocity = playerCamera.transform.forward * BulletSpeed;
+            canFire = false;
+            StartCoroutine(waiter(fireDelay));
+            GameManager.Ammo--;
         }
         _isShooting = false;
 
@@ -149,6 +177,11 @@ public class PlayerBehavior : MonoBehaviour
             Quaternion.Euler(0f, _yaw, 0f);
 
         _rb.MoveRotation(rotation);
+        if (Keyboard.current.rKey.wasPressedThisFrame)
+        {
+            Debug.Log("Reload key pressed!");
+            GameManager.Reload();
+        }
     }
 
     private bool IsGrounded()
@@ -165,9 +198,9 @@ public class PlayerBehavior : MonoBehaviour
         Cursor.visible = true;
     }
 
-    public void disableSound()
+    IEnumerator waiter(float waitTime)
     {
-        _isPlaying = false;
-        Debug.LogFormat("Sound is disabled {0}", _isPlaying);
+        yield return new WaitForSeconds(waitTime);
+        canFire = true;
     }
 }
